@@ -252,6 +252,7 @@ study_part <- pm_master %>%
 # 9. PM+ SUMMARY TABLE
 ###############################################################
 pm_summary <- pm_master %>% 
+    filter(participant_status == "Study Participant") %>%
     tbl_summary(
         include = c(participant_status, eligible_for,
                     referred_to, eligibility_flag, referral_time, 
@@ -279,7 +280,8 @@ pm_summary <- pm_master %>%
 # 10. Uptake and completion summary
 ##########################################################################
 pm_facility <- pm_master %>%
-    filter(!is.na(clt_study_site)) %>% 
+    filter(participant_status == "Study Participant") %>%
+    #filter(!is.na(clt_study_site)) %>% 
     group_by(clt_study_site) %>%
     summarise(
         Referred = n_distinct(pm_ancid, na.rm = TRUE),
@@ -297,7 +299,8 @@ pm_facility <- pm_master %>%
 
 # Overall summary row
 pm_overall <- pm_master %>%
-    filter(!is.na(clt_study_site)) %>% 
+    filter(participant_status == "Study Participant") %>%
+    #filter(!is.na(clt_study_site)) %>% 
     summarise(
         clt_study_site = "Overall",
         Referred = n_distinct(pm_ancid, na.rm = TRUE),
