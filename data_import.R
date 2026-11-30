@@ -161,3 +161,6 @@ aim1quant_df <- read.csv(paste0(ipmh_filepath, "/Data/4. Aim 1 quantitative data
 hcw_is_df <- read.csv(paste0(ipmh_filepath, "/Data/5. RCT HCW data/RCT_HCW_", 
                              file_date, ".csv", sep=""))
 
+aim3idis_consents_df <- read.csv(paste0(ipmh_filepath, "/Data/Aim 3. IDIs Consents/idis_consents_", 
+                             file_date, ".csv", sep=""))
+
