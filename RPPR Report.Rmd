@@ -157,45 +157,88 @@ rct_age_summary <- ppw_rct_age %>%
     summarise(Total = n())
 ```
 
+```{r IDIs summary, echo=FALSE, message=FALSE, warning=FALSE}
+idis_summary <- aim3idis_consents_df %>%
+    mutate(
+        arm = case_when(
+            grepl("PPWs", redcap_event_name) ~ "PPW",
+            grepl("HCWs", redcap_event_name) ~ "HCW",
+            TRUE ~ NA_character_
+        )
+    ) %>%
+    filter(!is.na(arm)) %>%
+    group_by(arm) %>%
+    summarise(
+        n_ptids = n_distinct(system_id),
+        .groups = "drop"
+    )
+
+# Overall IDI enrollment
+idis_total <- aim3idis_consents_df %>%
+    summarise(n = n_distinct(system_id)) %>%
+    pull(n)
+```
 
 ## Enrollment Summary
 
-A total of `r qual_demographic_df$record_id %>% unique() %>% length()` have been enrolled in Qualitaive Survey, `r quant_demographic_df$record_id %>% unique() %>% length()` in Quantitaive Survey and `r ppw_rct_age$clt_ptid %>% unique() %>% length()` in Perinatal Women RCT.
+To date,`r qual_demographic_df$record_id %>% unique() %>% length()` participants have been enrolled in the Qualitative Survey, `r quant_demographic_df$record_id %>% unique() %>% length()` in the Quantitative Survey, `r ppw_rct_age$clt_ptid %>% unique() %>% length()` in the Perinatal Women Randomized Controlled Trial (RCT), and `r idis_total` participants have completed In-Depth Interviews (IDIs).
 
 
 ### Enrollment Age Groups
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
-# Merge summaries and compute totals
+# Merge age summaries
 merged_summary <- hcw_quant_age_summary %>%
-  full_join(ppw_quant_age_summary, by = "Age Categories") %>%
-  full_join(qual_age_summary, by = "Age Categories") %>%
-  full_join(rct_age_summary, by = "Age Categories") %>%
-  mutate(`Total Count` = coalesce(Total.x, 0) +
-                         coalesce(Total.y, 0) +
-                         coalesce(Total.x.x, 0) +
-                         coalesce(Total.y.y, 0)) %>%
-  select(`Age Categories`, `Total Count`)
+    full_join(ppw_quant_age_summary, by = "Age Categories") %>%
+    full_join(qual_age_summary, by = "Age Categories") %>%
+    full_join(rct_age_summary, by = "Age Categories") %>%
+    mutate(
+        across(starts_with("Total"), ~coalesce(.x, 0)),
+        `IDIs (Not Collected)` = NA_integer_,
+        `Total Count` = rowSums(
+            across(starts_with("Total")),
+            na.rm = TRUE
+        )
+    ) %>%
+    select(
+        `Age Categories`,
+        `Total Count`,
+        `IDIs (Not Collected)`
+    )
 
-# Add grand total row
+# Add IDI information as a separate row
 merged_summary <- merged_summary %>%
-  bind_rows(
-    tibble(`Age Categories` = "TOTAL",
-           `Total Count` = sum(merged_summary$`Total Count`, na.rm = TRUE))
-  )
+    bind_rows(
+        tibble(
+            `Age Categories` = "Not collected for IDIs",
+            `Total Count` = NA_integer_,
+            `IDIs (Not Collected)` = idis_total
+        )
+    ) %>%
+    bind_rows(
+        tibble(
+            `Age Categories` = "TOTAL",
+            `Total Count` = sum(merged_summary$`Total Count`, na.rm = TRUE),
+            `IDIs (Not Collected)` = idis_total
+        )
+    )
 
-# Render with gt
+# Render table
 overall_table <- merged_summary %>%
-  gt() %>%
-  tab_header(title = "Enrollment Age Report") %>%
-  fmt_number(columns = vars(`Total Count`), decimals = 0) %>%
-  tab_style(
-    style = list(cell_text(weight = "bold")),
-    locations = cells_body(rows = `Age Categories` == "TOTAL")
-  )
+    gt() %>%
+    tab_header(
+        title = md("**Enrollment Age Report**")
+    ) %>%
+    fmt_number(
+        columns = c(`Total Count`, `IDIs (Not Collected)`),
+        decimals = 0
+    ) %>%
+    tab_style(
+        style = list(cell_text(weight = "bold")),
+        locations = cells_body(rows = `Age Categories` == "TOTAL")
+    )
 
 overall_table
-
 ```
 
 
@@ -229,41 +272,114 @@ enro_gender <- rbind(qual_gender, hcw_quant_gender,
 write_xlsx(enro_gender, paste0("Enrollment Gender and Age", Sys.Date(), ".xlsx"))
 ```
 
+```{r idis, message=FALSE, warning=FALSE, include=FALSE}
+aim3_idis <- aim3idis_consents_df
+hcws_idis_df <- aim3idis_consents_df %>% 
+    filter(consent_forms_for_hcws_complete == "Complete") %>% 
+    select(pt_type, redcap_event_name,starts_with("hcw_"))
+
+ppw_idis_df<- aim3idis_consents_df %>% 
+    filter(grepl("PPWs", redcap_event_name))
+
+idis_gender <- aim3idis_consents_df %>%
+    mutate(
+        Study = "IDI",
+        Gender = case_when(
+            grepl("PPWs", redcap_event_name) ~ "FEMALE",
+            grepl("HCWs", redcap_event_name) ~ "Not collected",
+            TRUE ~ NA_character_
+        )
+    ) %>%
+    filter(!is.na(Gender)) %>%
+    distinct(system_id, Study, Gender) %>%
+    count(Study, Gender, name = "n")
+
+```
 
 ```{r gender_summary, echo=FALSE, message=FALSE, warning=FALSE}
 # Add study labels
-qual_gender2 <- qual_gender %>% mutate(Study = "Qualitative")
-hcw_quant_gender2 <- hcw_quant_gender %>% mutate(Study = "Quantitative")
-ppw_quant_gender2 <- ppw_quant_gender %>% mutate(Study = "Quantitative")
-ppw_rct_gender2 <- ppw_rct_gender %>% mutate(Study = "PPW RCT")
+qual_gender2 <- qual_gender %>%
+    mutate(Study = "Qualitative")
 
-# Combine all datasets
+hcw_quant_gender2 <- hcw_quant_gender %>%
+    mutate(Study = "Quantitative")
+
+ppw_quant_gender2 <- ppw_quant_gender %>%
+    mutate(Study = "Quantitative")
+
+ppw_rct_gender2 <- ppw_rct_gender %>%
+    mutate(Study = "PPW RCT")
+
+# Combine demographic data
 all_gender <- bind_rows(
-  qual_gender2,
-  hcw_quant_gender2,
-  ppw_quant_gender2,
-  ppw_rct_gender2
+    qual_gender2,
+    hcw_quant_gender2,
+    ppw_quant_gender2,
+    ppw_rct_gender2
 ) %>%
-  mutate(Gender = toupper(Gender))   # Capitalize gender
+    mutate(Gender = toupper(Gender))
 
-# Summarize counts by Study and Gender, pivot to wide format
+# Summarise gender by study
 gender_summary <- all_gender %>%
-  count(Study, Gender) %>%
-  pivot_wider(names_from = Study, values_from = n, values_fill = 0) %>%
-  mutate(Total = Qualitative + Quantitative + `PPW RCT`)
+    count(Study, Gender) %>%
+    pivot_wider(
+        names_from = Study,
+        values_from = n,
+        values_fill = 0
+    ) %>%
+    mutate(
+        Total = Qualitative + Quantitative + `PPW RCT`
+    )
 
-# Add grand total row
+# Add IDI row: gender not collected
+gender_summary <- gender_summary %>%
+    bind_rows(
+        tibble(
+            Gender = "Not collected for IDIs",
+            Qualitative = 0L,
+            Quantitative = 0L,
+            `PPW RCT` = 0L,
+            Total = 0L
+        )
+    ) %>%
+    mutate(
+        IDI = if_else(
+            Gender == "Not collected for IDIs",
+            as.integer(idis_total),
+            0L
+        )
+    )
+
+# Add grand total
 grand_total <- gender_summary %>%
-  summarise(across(where(is.numeric), sum)) %>%
-  mutate(Gender = "TOTAL")
+    summarise(
+        across(where(is.numeric), sum)
+    ) %>%
+    mutate(Gender = "TOTAL")
 
-gender_summary <- bind_rows(gender_summary, grand_total)
+gender_summary <- bind_rows(
+    gender_summary,
+    grand_total
+) %>%
+    select(
+        Gender,
+        Qualitative,
+        Quantitative,
+        `PPW RCT`,
+        IDI,
+        Total
+    )
 
-# Render with gt
+# Render table
 gender_tbl <- gender_summary %>%
-  gt() %>%
-  tab_header(title = "Gender Counts by Study Type") %>%
-  fmt_number(columns = where(is.numeric), decimals = 0)
+    gt() %>%
+    tab_header(
+        title = md("**Gender Counts by Study Type**")
+    ) %>%
+    fmt_number(
+        columns = where(is.numeric),
+        decimals = 0
+    )
 
 gender_tbl
 ```
