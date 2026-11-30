@@ -34,6 +34,7 @@ phq2_gad2_abstract_token <- token_df[13,3]
 pm_token <- token_df[14,3]
 telepsych_token <- token_df[15,3]
 costing_token <- token_df[16,3]
+aim3idis_token <- token_df[17,3]
 
 # Display the first few rows of the dataframe to confirm successful loading
 head(token_df)
@@ -393,4 +394,24 @@ costing <- exportRecordsTyped(redcapcon, fields = NULL, forms = NULL,
 
 ### Creating datafile ###
 write.csv(costing, paste0(ipmh_filepath,"/Data/9. Costing data/Costing_",Sys.Date(),".csv"))
+
+
+#IDIs Consents----------------
+# Set file paths: Use this section to set input and output filepaths
+idis_consent_dir <- file.path(ipmh_filepath, "/Data/Aim 3. IDIs Consents")
+
+# Create a REDCap database connection ###
+httr::set_config( httr::config( ssl_verifypeer = 0L )) ## ensuring security when creating connection
+
+redcapcon<-redcapConnection(url="https://online1.knh.or.ke/redcap/api/",
+                            token = aim3idis_token)
+
+### Import the REDCap dataset ###
+idis_consents <- exportRecordsTyped(redcapcon, fields = NULL, forms = NULL, 
+                                records = NULL, events = NULL, 
+                                survey = FALSE, factors = FALSE, 
+                                dag = FALSE, checkboxLabels = TRUE)
+
+### Creating datafile ###
+write.csv(idis_consents, paste0(ipmh_filepath,"/Data/Aim 3. IDIs Consents/idis_consents_",Sys.Date(),".csv"))
 
