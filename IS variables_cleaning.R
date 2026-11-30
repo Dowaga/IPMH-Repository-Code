@@ -22,6 +22,8 @@ rm(list = setdiff(ls(), c("screening_consent_hcw_df",
                           "hcw_is_df",
                           "data_freeze"))) 
 
+hcw_is_raw <- hcw_is_df 
+
 # Helper: REDCap event label to wave number (0 = Pre-launch, 6, 12)
 event_to_wave <- function(x) {
     case_when(str_detect(x, "^Pre-launch") ~ 0,
