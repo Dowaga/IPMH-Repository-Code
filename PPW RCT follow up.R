@@ -645,7 +645,7 @@ table3 <- outcomes %>%
             qol_environ_scaled ~ "WHOQOL Environmental Domain Score (Scaled)"
         ),
         statistic = list(
-            all_continuous() ~ "{median} ({p25}, {p75})",
+            all_continuous() ~ "{mean} ({sd})",
             all_categorical() ~ "{n} ({p}%)"
         ),
         missing = "no",
