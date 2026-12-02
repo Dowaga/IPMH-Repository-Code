@@ -60,28 +60,42 @@ infoutcome_data <- infoutcome_data %>%
 infoutcome_data <- infoutcome_data %>%
     mutate(
         infant_twin_clean = case_when(
-            as.character(infant_twin) %in% c("1", "Yes") ~ 1,
-            as.character(infant_twin) %in% c("0", "No") ~ 0,
+            as.character(infant_twin) == "Yes" ~ 1,
+            as.character(infant_twin) == "No" ~ 0,
             TRUE ~ NA_real_
         )
     )
+
+# Standardize infant status across follow-up visits by carrying forward 
+# the 6-week status (0 or 1) to subsequent visits whenever a 
+# valid 6-week status is available.
+
+infoutcome_data <- infoutcome_data %>%
+    group_by(clt_ptid) %>%
+    mutate(
+        twin_6weeks = infant_twin_clean[visit_type == "6 Weeks"][1],
+        infant_twin_clean = case_when(
+            !is.na(twin_6weeks) &
+                twin_6weeks %in% c(0, 1) &
+                visit_type != "6 Weeks" ~ twin_6weeks,
+            TRUE ~ infant_twin_clean
+        )
+    ) %>%
+    ungroup() %>%
+    select(-twin_6weeks)
 
 
 #========================================================
 # FIRST INFANT STATUS
 # 1 = Alive
-# 2 = Dead
+# 0 = Dead
 #========================================================
 
 infoutcome_data <- infoutcome_data %>%
     mutate(
         inf_status_clean = case_when(
-            infant_twin_clean %in% c(0, 1) &
-                as.character(inf_status) == "1" ~ 1,
-            
-            infant_twin_clean %in% c(0, 1) &
-                as.character(inf_status) == "2" ~ 2,
-            
+            as.character(inf_status) == "Alive" ~ 1,
+            as.character(inf_status) == "Dead" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -90,17 +104,17 @@ infoutcome_data <- infoutcome_data %>%
 # SECOND INFANT STATUS
 # Applicable to twins only
 # 1 = Alive
-# 2 = Dead
+# 0 = Dead
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         inf_status_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(inf_status_2) == "1" ~ 1,
+                as.character(inf_status_2) == "Alive" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(inf_status_2) == "2" ~ 2,
+                as.character(inf_status_2) == "Dead " ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -112,11 +126,11 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_ill_clean = case_when(
-            as.character(io_ill) %in% c("1", "Yes") ~ 1,
-            as.character(io_ill) %in% c("0", "No") ~ 0,
+            as.character(io_ill) == "Yes"  ~ 1,
+            as.character(io_ill) == "No" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -129,14 +143,14 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_ill_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(io_ill_2) %in% c("1", "Yes") ~ 1,
+                as.character(io_ill_2) == "Yes" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(io_ill_2) %in% c("0", "No") ~ 0,
+                as.character(io_ill_2) == "No" ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -146,7 +160,7 @@ io_data <- io_data %>%
 # FIRST INFANT: PREVIOUS ILLNESS SPECIFICATION
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_illsp_clean = case_when(
             io_ill_clean == 1 ~ na_if(trimws(as.character(io_illsp)), ""),
@@ -159,7 +173,7 @@ io_data <- io_data %>%
 # Twins only
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_illsp_2_clean = case_when(
             infant_twin_clean == 1 &
@@ -176,11 +190,11 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_hosp_clean = case_when(
-            as.character(io_hosp) %in% c("1", "Yes") ~ 1,
-            as.character(io_hosp) %in% c("0", "No") ~ 0,
+            as.character(io_hosp) == "Yes" ~ 1,
+            as.character(io_hosp) == "No" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -192,14 +206,14 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_hosp_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(io_hosp_2) %in% c("1", "Yes") ~ 1,
+                as.character(io_hosp_2) == "Yes" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(io_hosp_2) %in% c("0", "No") ~ 0,
+                as.character(io_hosp_2) == "No" ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -209,7 +223,7 @@ io_data <- io_data %>%
 # FIRST INFANT: HOSPITALIZATION SPECIFICATION
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_hospsp_clean = case_when(
             io_hosp_clean == 1 ~ na_if(trimws(as.character(io_hospsp)), ""),
@@ -222,7 +236,7 @@ io_data <- io_data %>%
 # Twins only
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_hospsp_2_clean = case_when(
             infant_twin_clean == 1 &
@@ -236,21 +250,18 @@ io_data <- io_data %>%
 #========================================================
 # FIRST INFANT: CURRENTLY BREASTFEEDING
 # 1 = Yes
-# 2 = No
+# 0 = No
 # -2 = No answer
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_bf_clean = case_when(
             inf_status_clean == 1 &
-                as.character(io_bf) == "1" ~ 1,
+                as.character(io_bf) == "Yes" ~ 1,
             
             inf_status_clean == 1 &
-                as.character(io_bf) == "2" ~ 2,
-            
-            inf_status_clean == 1 &
-                as.character(io_bf) == "-2" ~ -2,
+                as.character(io_bf) == "No" ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -259,25 +270,19 @@ io_data <- io_data %>%
 #========================================================
 # FIRST INFANT: OTHER FOOD OR DRINK
 # 1 = Yes
-# 2 = No
+# 0 = No
 # 88 = Don't know
 # -2 = No answer
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_mf_clean = case_when(
             io_bf_clean == 1 &
-                as.character(io_mf) == "1" ~ 1,
+                as.character(io_mf) == "Yes" ~ 1,
             
             io_bf_clean == 1 &
-                as.character(io_mf) == "2" ~ 2,
-            
-            io_bf_clean == 1 &
-                as.character(io_mf) == "88" ~ 88,
-            
-            io_bf_clean == 1 &
-                as.character(io_mf) == "-2" ~ -2,
+                as.character(io_mf) == "No" ~ 2,
             
             TRUE ~ NA_real_
         )
@@ -290,12 +295,12 @@ io_data <- io_data %>%
 # 2 = Not available
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_ihiv_clean = case_when(
-            as.character(io_ihiv) == "1" ~ 1,
-            as.character(io_ihiv) == "0" ~ 0,
-            as.character(io_ihiv) == "2" ~ 2,
+            as.character(io_ihiv) == "Positive" ~ 1,
+            as.character(io_ihiv) == "Negative" ~ 0,
+            as.character(io_ihiv) == "Not available" ~ 2,
             TRUE ~ NA_real_
         )
     )
@@ -306,11 +311,11 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_iarv_clean = case_when(
-            as.character(io_iarv) %in% c("1", "Yes") ~ 1,
-            as.character(io_iarv) %in% c("0", "No") ~ 0,
+            as.character(io_iarv) == "Yes" ~ 1,
+            as.character(io_iarv) == "No" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -321,11 +326,11 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_icorti_clean = case_when(
-            as.character(io_icorti) %in% c("1", "Yes") ~ 1,
-            as.character(io_icorti) %in% c("0", "No") ~ 0,
+            as.character(io_icorti) =="Yes" ~ 1,
+            as.character(io_icorti) == "No" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -338,17 +343,17 @@ io_data <- io_data %>%
 # 2 = Not available
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_ihiv_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(io_ihiv_2) == "1" ~ 1,
+                as.character(io_ihiv_2) == "Positive" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(io_ihiv_2) == "0" ~ 0,
+                as.character(io_ihiv_2) == "Negative" ~ 0,
             
             infant_twin_clean == 1 &
-                as.character(io_ihiv_2) == "2" ~ 2,
+                as.character(io_ihiv_2) == "Not available" ~ 2,
             
             TRUE ~ NA_real_
         )
@@ -361,14 +366,14 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_iarv_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(io_iarv_2) %in% c("1", "Yes") ~ 1,
+                as.character(io_iarv_2) == "Yes" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(io_iarv_2) %in% c("0", "No") ~ 0,
+                as.character(io_iarv_2) == "No" ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -381,14 +386,14 @@ io_data <- io_data %>%
 # 0 = No
 #========================================================
 
-io_data <- io_data %>%
+infoutcome_data <- infoutcome_data %>%
     mutate(
         io_icorti_2_clean = case_when(
             infant_twin_clean == 1 &
-                as.character(io_icorti_2) %in% c("1", "Yes") ~ 1,
+                as.character(io_icorti_2) == "Yes" ~ 1,
             
             infant_twin_clean == 1 &
-                as.character(io_icorti_2) %in% c("0", "No") ~ 0,
+                as.character(io_icorti_2) == "No" ~ 0,
             
             TRUE ~ NA_real_
         )
@@ -398,7 +403,7 @@ io_data <- io_data %>%
 # FINAL INFANT HEALTH OUTCOMES ANALYSIS DATASET
 #========================================================
 
-infant_outcomes_clean <- io_data %>%
+infant_outcomes_clean <- infoutcome_data %>%
     transmute(
         clt_ptid,
         clt_study_site,
@@ -436,10 +441,7 @@ infant_outcomes_clean <- io_data %>%
         # Second infant HIV-related outcomes
         io_ihiv_2_clean,
         io_iarv_2_clean,
-        io_icorti_2_clean,
-        
-        # Form completion
-        infant_outcomes_complete_clean
+        io_icorti_2_clean
     )
 
 
@@ -447,15 +449,29 @@ infant_outcomes_clean <- io_data %>%
 # QC 1: INFANT TWIN STATUS
 #========================================================
 
-io_twin_qc <- io_data %>%
+io_twin_qc <- infoutcome_data %>%
     filter(is.na(infant_twin_clean))
+
+
+# inconsistencies in twin status across follow-up visits by
+# comparing each participant's twin status at later visits with the twin status
+# recorded at the 6-week visit.
+infant_twin_status_qc <- infoutcome_data %>%
+    group_by(clt_ptid) %>%
+    mutate(twin_6weeks = infant_twin[visit_type == "6 Weeks"][1]) %>%
+    filter(
+        !is.na(twin_6weeks),
+        visit_type != "6 Weeks",
+        !is.na(infant_twin),
+        infant_twin != twin_6weeks
+    )
 
 
 #========================================================
 # QC 2: SECOND INFANT DATA RECORDED FOR SINGLETONS
 #========================================================
 
-io_second_infant_qc <- io_data %>%
+io_second_infant_qc <- infoutcome_data %>%
     filter(
         infant_twin_clean == 0 &
             (
@@ -474,7 +490,7 @@ io_second_infant_qc <- io_data %>%
 # QC 3: FIRST INFANT STATUS MISSING
 #========================================================
 
-io_status_qc <- io_data %>%
+io_status_qc <- infoutcome_data %>%
     filter(
         infant_twin_clean %in% c(0, 1) &
             is.na(inf_status_clean)
@@ -484,7 +500,7 @@ io_status_qc <- io_data %>%
 # QC 4: BREASTFEEDING INFORMATION FOR NON-ALIVE INFANTS
 #========================================================
 
-io_breastfeeding_qc <- io_data %>%
+io_breastfeeding_qc <- infoutcome_data %>%
     filter(
         inf_status_clean != 1 &
             (
@@ -497,7 +513,7 @@ io_breastfeeding_qc <- io_data %>%
 # QC 5: COMPLEMENTARY FEEDING WITHOUT BREASTFEEDING
 #========================================================
 
-io_mf_qc <- io_data %>%
+io_mf_qc <- infoutcome_data %>%
     filter(
         as.character(io_bf) != "1" &
             !is.na(io_mf)
@@ -507,10 +523,10 @@ io_mf_qc <- io_data %>%
 # QC 6: ILLNESS SPECIFICATION WITHOUT YES RESPONSE
 #========================================================
 
-io_illsp_qc <- io_data %>%
+io_illsp_qc <- infoutcome_data %>%
     filter(
         (
-            as.character(io_ill) != "1" &
+            as.character(io_ill) != "Yes" &
                 !is.na(io_illsp)
         ) |
             (
@@ -519,7 +535,7 @@ io_illsp_qc <- io_data %>%
             ) |
             (
                 infant_twin_clean == 1 &
-                    as.character(io_ill_2) != "1" &
+                    as.character(io_ill_2) != "Yes" &
                     !is.na(io_illsp_2)
             )
     )
@@ -528,10 +544,10 @@ io_illsp_qc <- io_data %>%
 # QC 7: HOSPITALIZATION SPECIFICATION WITHOUT YES RESPONSE
 #========================================================
 
-io_hospsp_qc <- io_data %>%
+io_hospsp_qc <- infoutcome_data %>%
     filter(
         (
-            as.character(io_hosp) != "1" &
+            as.character(io_hosp) != "Yes" &
                 !is.na(io_hospsp)
         ) |
             (
@@ -540,7 +556,7 @@ io_hospsp_qc <- io_data %>%
             ) |
             (
                 infant_twin_clean == 1 &
-                    as.character(io_hosp_2) != "1" &
+                    as.character(io_hosp_2) != "Yes" &
                     !is.na(io_hospsp_2)
             )
     )
@@ -549,6 +565,6 @@ io_hospsp_qc <- io_data %>%
 # QC 8: DUPLICATE PARTICIPANT-VISIT RECORDS
 #========================================================
 
-io_duplicate_visit_qc <- io_data %>%
+io_duplicate_visit_qc <- infoutcome_data %>%
     count(clt_ptid, visit_type, name = "n_records") %>%
     filter(n_records > 1)
