@@ -180,7 +180,7 @@ tpnc_df <- tpnc_df %>%
 # or Labor Department registry.
 # Convert to numeric and retain valid non-negative values.
 #------------------------------------------------------------------
-ppw_rct_df <- tpnc_df %>%
+tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_gestfill_clean = case_when(
             !is.na(as.numeric(as.character(tpnc_gestfill))) &
@@ -315,7 +315,7 @@ tpnc_df <- tpnc_df %>%
 # Retain non-negative values.
 #--------------------------------------------------
 
-tpcn_df <- tpnc_df %>%
+tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_birthweight_clean = case_when(
             tpnc_birth_abstr == "Yes" &
@@ -369,9 +369,8 @@ tpnc_df <- tpnc_df %>%
 tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_sex_2_clean = case_when(
-            tpnc_twin_clean == 1 &
-                as.numeric(as.character(tpnc_sex_2)) %in% c(0, 1) ~
-                as.numeric(as.character(tpnc_sex_2)),
+            tpnc_twin_clean == 1 & tpnc_sex_2 == "Male" ~ 1,
+            tpnc_twin_clean == 1 & tpnc_sex_2 == "Female" ~ 0,
             TRUE ~ NA_real_
         )
     )
@@ -483,7 +482,7 @@ tpnc_df <- tpnc_df %>%
 # in twin pregnancies.
 # Yes = 1; No = 0.
 #-------------------------------------------------------------------
-tpcn_df <- tpcn_df %>%
+tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_iarv_2_clean = case_when(
             tpnc_twin == "Yes" &
@@ -503,7 +502,7 @@ tpcn_df <- tpcn_df %>%
 # Yes = 1; No = 0.
 #---------------------------------------------------------------
 
-tpcn_df <- tpcn_df %>%
+tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_icorti_clean = case_when(
             tpnc_icorti == "Yes" ~ 1,
@@ -516,7 +515,7 @@ tpcn_df <- tpcn_df %>%
 # in twin pregnancies.
 # Yes = 1; No = 0.
 #----------------------------------------------------------------------
-tpcn_df <- tpcn_df %>%
+tpnc_df <- tpnc_df %>%
     mutate(
         tpnc_icorti_2_clean = case_when(
             tpnc_twin == "Yes" &
@@ -529,7 +528,7 @@ tpcn_df <- tpcn_df %>%
 
 # QC: Identify ended pregnancies with missing pregnancy end dates.
 
-tpnc_missing_enddate_qc <- tpcn_df%>%
+tpnc_missing_enddate_qc <- tpnc_df%>%
     filter(
         tpnc_ended == "Yes" &
             is.na(tpnc_date_clean)
@@ -548,7 +547,7 @@ tpnc_missing_gestage_qc <- tpnc_df %>%
 # QC: Identify first-child birth measurements marked abstractable
 # but with missing birth weight or birth length.
 
-tpnc_missing_birthmeasure_qc <- tpcn_df %>%
+tpnc_missing_birthmeasure_qc <- tpnc_df %>%
     filter(
         tpnc_birth_abstr == "Yes" &
             (
@@ -572,7 +571,7 @@ tpnc_missing_birthmeasure_2_qc <- tpnc_df %>%
 
 # QC: Identify twin pregnancies with missing second-child HIV status.
 
-tpnc_missing_ihiv_2_qc <- ppw_rct_df %>%
+tpnc_missing_ihiv_2_qc <- tpnc_df %>%
     filter(
         tpnc_twin == "Yes" &
             is.na(tpnc_ihiv_2_clean)
