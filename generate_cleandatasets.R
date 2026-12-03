@@ -38,6 +38,8 @@ if (!exists("data_freeze", envir = .GlobalEnv, inherits = FALSE) ||
         sort(csv_files, decreasing = TRUE)[1],
         11, 18
     )
+    
+    data_freeze <- as.Date(data_freeze, format = "%Y%m%d")
 }
 
 # ------------------------------------------------------------------------
@@ -112,3 +114,40 @@ write_csv(
                format(data_freeze, "%Y-%m-%d"), ".csv")
     )
 )
+
+# 6. HIV Care And Treatment
+source("HIV_Care_Treatment_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    hiv_care_treat_clean,
+    file.path(
+        clean_dir,
+        paste0("HIV_Care_Treament_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+# 7. Pregnancy Outcomes
+source("Pregnancy_outcome_cleaning.R", local = .GlobalEnv)
+write_csv(
+    tpnc_clean_df,
+    file.path(
+        clean_dir,
+        paste0("Pregnancy_Outcomes_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+# 8. Infant Outcomes
+source("Infant Outcomes Cleaning.R", local = .GlobalEnv)
+write_csv(
+    infant_outcomes_clean,
+    file.path(
+        clean_dir,
+        paste0("Infant_Outcomes_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+
+
+
