@@ -244,6 +244,8 @@ pm_master <- pm_summary %>%
 eligibility_check <- pm_master %>% 
     filter(is.na(eligible_for))
 
+# Identify study participants who were not eligible for PM+ at enrollment
+# (eligible_for is missing) for subsequent follow-up or eligibility assessment
 study_part <- pm_master %>% 
     filter(participant_status == "Study Participant") %>% 
     filter(is.na(eligible_for))
@@ -281,7 +283,7 @@ pm_summary <- pm_master %>%
 ##########################################################################
 pm_facility <- pm_master %>%
     filter(participant_status == "Study Participant") %>%
-    #filter(!is.na(clt_study_site)) %>% 
+    filter(!is.na(clt_study_site)) %>% 
     group_by(clt_study_site) %>%
     summarise(
         Referred = n_distinct(pm_ancid, na.rm = TRUE),
