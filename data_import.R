@@ -8,14 +8,17 @@
 source("DataTeam_ipmh.R")
 source("Dependencies.R")
 #source("REDCap_datapull.R")
-#data_freeze <- as.Date("2026-04-30") 
+
 
 # Data freeze and CSV selection -----------------------------------------------
+
+# data_freeze <- as.Date("2026-12-07") 
 
 # Define raw data directory
 raw_dir <- file.path(
     ipmh_filepath,
-    "Data/6. RCT PPW data"
+    "Data",
+    "6. RCT PPW data"
 )
 
 # Identify relevant CSV files
@@ -32,10 +35,7 @@ if (length(csv_files) == 0) {
 
 # Extract dates from filenames
 file_dates <- as.Date(
-    stringr::str_extract(
-        csv_files,
-        "\\d{4}-\\d{2}-\\d{2}"
-    ),
+    stringr::str_extract(csv_files, "\\d{4}-\\d{2}-\\d{2}"),
     format = "%Y-%m-%d"
 )
 
@@ -48,47 +48,48 @@ df <- data.frame(
     dplyr::filter(!is.na(date)) %>%
     dplyr::arrange(date)
 
+# Stop if no valid dates are available
 if (nrow(df) == 0) {
     stop("No valid dates could be extracted from the CSV filenames.")
 }
 
-# Define data_freeze if not already provided
-# Default: latest available CSV date
-if (!exists("data_freeze", envir = .GlobalEnv, inherits = FALSE) ||
-    is.null(data_freeze)) {
+# Use explicitly defined data_freeze if available
+# Otherwise, default to the latest available CSV date
+if (!exists("data_freeze", inherits = TRUE) || is.null(data_freeze)) {
     
     data_freeze <- max(df$date)
-}
-
-# Standardise data_freeze to Date format
-if (!inherits(data_freeze, "Date")) {
     
-    freeze_value <- as.character(data_freeze)
+} else {
     
-    if (grepl("^\\d{4}-\\d{2}-\\d{2}$", freeze_value)) {
+    # Standardise data_freeze to Date format
+    if (!inherits(data_freeze, "Date")) {
         
-        data_freeze <- as.Date(freeze_value, format = "%Y-%m-%d")
+        freeze_value <- as.character(data_freeze)
         
-    } else if (grepl("^\\d{8}$", freeze_value)) {
-        
-        data_freeze <- as.Date(freeze_value, format = "%Y%m%d")
-        
-    } else if (grepl("^\\d{2}-\\d{2}-\\d{2}$", freeze_value)) {
-        
-        # Interpret YY-MM-DD as 20YY-MM-DD
-        data_freeze <- as.Date(
-            paste0("20", freeze_value),
-            format = "%Y-%m-%d"
-        )
-        
-    } else {
-        stop("Unexpected data_freeze format: ", freeze_value)
+        if (grepl("^\\d{4}-\\d{2}-\\d{2}$", freeze_value)) {
+            
+            data_freeze <- as.Date(freeze_value, "%Y-%m-%d")
+            
+        } else if (grepl("^\\d{8}$", freeze_value)) {
+            
+            data_freeze <- as.Date(freeze_value, "%Y%m%d")
+            
+        } else if (grepl("^\\d{2}-\\d{2}-\\d{2}$", freeze_value)) {
+            
+            data_freeze <- as.Date(
+                paste0("20", freeze_value),
+                "%Y-%m-%d"
+            )
+            
+        } else {
+            stop("Unexpected data_freeze format: ", freeze_value)
+        }
     }
 }
 
 # Validate freeze date
-if (is.na(data_freeze)) {
-    stop("data_freeze could not be converted to a valid date.")
+if (length(data_freeze) != 1 || is.na(data_freeze)) {
+    stop("data_freeze must contain one valid date.")
 }
 
 # Select files on or before the freeze date
@@ -104,7 +105,11 @@ if (nrow(eligible_files) == 0) {
 
 # Select the most recent eligible file
 selected <- eligible_files %>%
-    dplyr::slice_max(order_by = date, n = 1, with_ties = FALSE)
+    dplyr::slice_max(
+        order_by = date,
+        n = 1,
+        with_ties = FALSE
+    )
 
 selected_file <- selected$file[[1]]
 file_date <- format(selected$date[[1]], "%Y-%m-%d")
