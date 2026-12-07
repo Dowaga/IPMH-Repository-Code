@@ -106,30 +106,56 @@ unmatched_still_misc <- still_misc %>%
 
 
 baseline_lmp <- rct_ppw_baseline %>%
-    select(clt_ptid, med_lmp) 
+    select(clt_ptid, clt_date, med_lmp, med_pre_gestage_current) %>% 
+    rename(gestage_enrolment = med_pre_gestage_current)
 
 pregnancy_outcomes_6week <- pregnancy_outcomes_6week %>%
     left_join(baseline_lmp, by = "clt_ptid")
 
-# calculate gestational age at birth in weeks
+# Calculate gestational age at birth (weeks) among live births
 pregnancy_outcomes_6week <- pregnancy_outcomes_6week %>%
     mutate(
         tpnc_date = as.Date(tpnc_date),
+        clt_date = as.Date(clt_date),
         med_lmp = as.Date(med_lmp),
         
+        # Recorded gestational age at birth
+        tpnc_gestfill_numeric = as.numeric(tpnc_gestfill),
+        
+        # Gestational age at birth calculated from LMP and delivery date
         gestage_calculated = case_when(
-            !is.na(tpnc_date) & !is.na(med_lmp) ~ 
+            tpnc_lb == "Yes" &
+                !is.na(tpnc_date) &
+                !is.na(med_lmp) ~
                 as.numeric(tpnc_date - med_lmp) / 7,
             TRUE ~ NA_real_
         ),
-        tpnc_gestfill_numeric = as.numeric(tpnc_gestfill),
-        # Final gestational age: use calculated if available, otherwise use tpnc_gestfill
+        
+        # Gestational age at birth estimated from gestational age at enrolment
+        # and elapsed time between enrolment and delivery
+        gestage_delivery_est = case_when(
+            tpnc_lb == "Yes" &
+                !is.na(gestage_enrolment) &
+                !is.na(clt_date) &
+                !is.na(tpnc_date) ~
+                gestage_enrolment +
+                as.numeric(tpnc_date - clt_date) / 7,
+            TRUE ~ NA_real_
+        ),
+        
+        # Final gestational age at birth (weeks)
+        # Priority:
+        # 1. Recorded gestational age at delivery
+        # 2. Calculated from LMP and delivery date
+        # 3. Estimated from gestational age at enrolment and elapsed follow-up time
         gestage = case_when(
-            !is.na(gestage_calculated) ~ gestage_calculated,
-            !is.na(tpnc_gestfill_numeric) ~ tpnc_gestfill_numeric,
+            tpnc_lb == "Yes" & !is.na(tpnc_gestfill_numeric) ~ tpnc_gestfill_numeric,
+            tpnc_lb == "Yes" & !is.na(gestage_calculated) ~ gestage_calculated,
+            tpnc_lb == "Yes" & !is.na(gestage_delivery_est) ~ gestage_delivery_est,
             TRUE ~ NA_real_
         )
     )
+
 
 # data quality check for gestational age
 pregnancy_outcomes_6week %>%
