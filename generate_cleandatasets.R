@@ -60,7 +60,7 @@ stopifnot(exists("data_freeze", envir = .GlobalEnv))   # Confirm data_freeze is 
 # Run cleaning scripts and save outputs
 # ------------------------------------------------------------------------
 
-# 1. Screening & Enrollment
+# 1. Screening & Enrollment----
 source("screening_enrollment_cleaning.R", local = .GlobalEnv)
 write_csv(
     screening_clean_df,
@@ -71,7 +71,7 @@ write_csv(
     )
 )
 
-# 2. Demographics
+# 2. Demographics----
 source("Demographics cleaning.R", local = .GlobalEnv)
 write_csv(
     demographic_clean_df,
@@ -82,7 +82,7 @@ write_csv(
     )
 )
 
-# 3. Medical & Obstetric History
+# 3. Medical & Obstetric History----
 source("Medical and Obstetric H_variables_cleaning.R", local = .GlobalEnv)
 write_csv(
     medical_clean_df,
@@ -93,7 +93,7 @@ write_csv(
     )
 )
 
-# 4. DSM-5 Cross Cutting Symptom Measure
+# 4. DSM-5 Cross Cutting Symptom Measure----
 source("DSM5_Cross_Cutting_Cleaning.R", local = .GlobalEnv)
 write_csv(
     dsm5_df,
@@ -104,7 +104,7 @@ write_csv(
     )
 )
 
-# 5. PHQ9 Scoring
+# 5. PHQ9 Scoring----
 source("PHQ9_Scoring_Cleaning.R", local = .GlobalEnv)
 write_csv(
     phq9_clean_df,
@@ -115,7 +115,7 @@ write_csv(
     )
 )
 
-# 6. HIV Care And Treatment
+# 6. HIV Care And Treatment----
 source("HIV_Care_Treatment_Cleaning.R", local = .GlobalEnv)
 write_csv(
     hiv_care_treat_clean,
@@ -126,7 +126,7 @@ write_csv(
     )
 )
 
-# 7. Pregnancy Outcomes
+# 7. Pregnancy Outcomes----
 source("Pregnancy_outcome_cleaning.R", local = .GlobalEnv)
 write_csv(
     tpnc_clean_df,
@@ -137,7 +137,7 @@ write_csv(
     )
 )
 
-# 8. Infant Outcomes
+# 8. Infant Outcomes----
 source("Infant Outcomes Cleaning.R", local = .GlobalEnv)
 write_csv(
     infant_outcomes_clean,
@@ -149,5 +149,26 @@ write_csv(
 )
 
 
+# 9. Infant HIV Results Form----
+source("Infant HIV Results_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    infant_hiv_results_clean_df,
+    file.path(
+        clean_dir,
+        paste0("Infant_HIV_Results_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+# 10. Generalized Anxiety Disorder 7----
+source("GAD7_Scoring_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    gad7_clean_df,
+    file.path(
+        clean_dir,
+        paste0("GAD7_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
 
 
