@@ -73,6 +73,8 @@ infant_hiv_results_df <- ppw_rct_df %>%
         nda_pcr_hiv,
         starts_with("bhiv_"),
         infant_hiv_results_form_complete
+    )%>%
+    filter(visit_type %in% c("6 Weeks", "14 Weeks", "6 Months")
     )
 
 # Check selected population
@@ -638,8 +640,6 @@ infant_hiv_qc_list <- list(
     confirmatory_result_combinations =
         confirmatory_result_combination_qc,
     
-    form_status = infant_hiv_form_status_qc,
-    
     duplicate_records = infant_hiv_duplicate_qc,
     missing_participant_id = infant_hiv_id_missing_qc,
     missing_site = infant_hiv_site_missing_qc,
@@ -690,8 +690,7 @@ infant_hiv_results_clean_df <- infant_hiv_results_df %>%
         confirmatory_test_method,
         
         # Other information
-        bhiv_comments,
-        infant_hiv_form_status
+        bhiv_comments
     )
 
 # Final dataset checks
@@ -720,68 +719,68 @@ str(infant_hiv_results_clean_df)
 #==============================================================================
 # 15 EXPORT ALL INFANT HIV QUALITY CONTROL DATASETS TO EXCEL
 #==============================================================================
-# output_dir <- "C:/Users/hp/OneDrive/Desktop/IPMH/Data Cleaning/Infant HIV Results"
-# 
-# if (!dir.exists(output_dir)) {
-#     dir.create(output_dir, recursive = TRUE)
-# }
-# 
-# # Add field follow-up dataset to the QC list
-# infant_hiv_qc_list$result_follow_up <- result_follow_up
-# 
-# # Retain only QC datasets containing flagged records
-# infant_hiv_qc_list_nonempty <- infant_hiv_qc_list[
-#     sapply(infant_hiv_qc_list, nrow) > 0
-# ]
-# 
-# # Update QC summary to include only exported QC datasets
-# infant_hiv_qc_summary_nonempty <- tibble(
-#     qc_check = names(infant_hiv_qc_list_nonempty),
-#     n_flagged = sapply(infant_hiv_qc_list_nonempty, nrow)
-# )
-# 
-# # Create Excel workbook
-# qc_wb <- createWorkbook()
-# 
-# # Add QC summary sheet
-# addWorksheet(qc_wb, "QC Summary")
-# 
-# writeData(
-#     qc_wb,
-#     sheet = "QC Summary",
-#     x = infant_hiv_qc_summary_nonempty,
-#     withFilter = TRUE
-# )
-# 
-# freezePane(qc_wb, sheet = "QC Summary", firstRow = TRUE)
-# 
-# # Add only non-empty QC datasets
-# for (i in seq_along(infant_hiv_qc_list_nonempty)) {
-# 
-#     sheet_name <- substr(names(infant_hiv_qc_list_nonempty)[i], 1, 31)
-# 
-#     addWorksheet(qc_wb, sheet_name)
-# 
-#     writeData(
-#         qc_wb,
-#         sheet = sheet_name,
-#         x = infant_hiv_qc_list_nonempty[[i]],
-#         withFilter = TRUE
-#     )
-# 
-#     setColWidths(
-#         qc_wb,
-#         sheet = sheet_name,
-#         cols = seq_len(ncol(infant_hiv_qc_list_nonempty[[i]])),
-#         widths = "auto"
-#     )
-# 
-#     freezePane(qc_wb, sheet = sheet_name, firstRow = TRUE)
-# }
-# 
-# # Save workbook
-# saveWorkbook(
-#     qc_wb,
-#     file = file.path(output_dir, "Infant_HIV_Results_All_QC.xlsx"),
-#     overwrite = TRUE
-# )
+output_dir <- "C:/Users/hp/OneDrive/Desktop/IPMH/Data Cleaning/Infant HIV Results"
+
+if (!dir.exists(output_dir)) {
+    dir.create(output_dir, recursive = TRUE)
+}
+
+# Add field follow-up dataset to the QC list
+infant_hiv_qc_list$result_follow_up <- result_follow_up
+
+# Retain only QC datasets containing flagged records
+infant_hiv_qc_list_nonempty <- infant_hiv_qc_list[
+    sapply(infant_hiv_qc_list, nrow) > 0
+]
+
+# Update QC summary to include only exported QC datasets
+infant_hiv_qc_summary_nonempty <- tibble(
+    qc_check = names(infant_hiv_qc_list_nonempty),
+    n_flagged = sapply(infant_hiv_qc_list_nonempty, nrow)
+)
+
+# Create Excel workbook
+qc_wb <- createWorkbook()
+
+# Add QC summary sheet
+addWorksheet(qc_wb, "QC Summary")
+
+writeData(
+    qc_wb,
+    sheet = "QC Summary",
+    x = infant_hiv_qc_summary_nonempty,
+    withFilter = TRUE
+)
+
+freezePane(qc_wb, sheet = "QC Summary", firstRow = TRUE)
+
+# Add only non-empty QC datasets
+for (i in seq_along(infant_hiv_qc_list_nonempty)) {
+
+    sheet_name <- substr(names(infant_hiv_qc_list_nonempty)[i], 1, 31)
+
+    addWorksheet(qc_wb, sheet_name)
+
+    writeData(
+        qc_wb,
+        sheet = sheet_name,
+        x = infant_hiv_qc_list_nonempty[[i]],
+        withFilter = TRUE
+    )
+
+    setColWidths(
+        qc_wb,
+        sheet = sheet_name,
+        cols = seq_len(ncol(infant_hiv_qc_list_nonempty[[i]])),
+        widths = "auto"
+    )
+
+    freezePane(qc_wb, sheet = sheet_name, firstRow = TRUE)
+}
+
+# Save workbook
+saveWorkbook(
+    qc_wb,
+    file = file.path(output_dir, "Infant_HIV_Results_All_QC.xlsx"),
+    overwrite = TRUE
+)
