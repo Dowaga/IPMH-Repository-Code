@@ -66,9 +66,9 @@ infoutcome_data <- infoutcome_data %>%
         )
     )
 
-# Standardize infant status across follow-up visits by carrying forward 
-# the 6-week status (0 or 1) to subsequent visits whenever a 
-# valid 6-week status is available.
+# Standardize infant twin status across follow-up visits by carrying forward 
+# the 6-week twin status (0 or 1) to subsequent visits whenever a 
+# valid 6-week twin status is available.
 
 infoutcome_data <- infoutcome_data %>%
     group_by(clt_ptid) %>%
