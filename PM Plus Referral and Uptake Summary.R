@@ -241,13 +241,15 @@ pm_master <- pm_summary %>%
               by = c("pm_ancid"="anc_num")) %>% 
     filter(!is.na(pm_ancid))
 
+# Check at what point of the staudy did one qualify for PM+
 eligibility_check <- pm_master %>% 
-    filter(is.na(eligible_for))
+    filter(is.na(eligible_for)) %>% 
+    tabyl(participant_status)
 
 # Identify study participants who were not eligible for PM+ at enrollment
 # (eligible_for is missing) for subsequent follow-up or eligibility assessment
 study_part <- pm_master %>% 
-    filter(participant_status == "Study Participant") %>% 
+    filter(participant_status == "Non-study Participant") %>% 
     filter(is.na(eligible_for))
 
 ###############################################################
@@ -301,8 +303,8 @@ pm_facility <- pm_master %>%
 
 # Overall summary row
 pm_overall <- pm_master %>%
-    filter(participant_status == "Study Participant") %>%
-    #filter(!is.na(clt_study_site)) %>% 
+    #filter(participant_status == "Study Participant") %>%
+    filter(!is.na(clt_study_site)) %>% 
     summarise(
         clt_study_site = "Overall",
         Referred = n_distinct(pm_ancid, na.rm = TRUE),
