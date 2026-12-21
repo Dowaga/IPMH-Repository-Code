@@ -1,5 +1,3 @@
-
-
 #===============================================================================
 # REDUCING TENSION CHECKLIST (RTC)
 
@@ -10,6 +8,12 @@
 # To clean and standardize responses, scoring, quality control and QC export
 # 
 #===============================================================================
+
+# Setup ------------------------------------------------------------------------
+# Reference source codes & other dependencies:
+source("Dependencies.R")
+source("DataTeam_ipmh.R")
+source("data_import.R")
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
