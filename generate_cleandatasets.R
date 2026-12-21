@@ -172,3 +172,38 @@ write_csv(
 )
 
 
+# 11. Mental Health Service Utilization----
+source("MH Service Utilization_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    mh_service_use_clean_df,
+    file.path(
+        clean_dir,
+        paste0("Mental_Health_Servive_Utilization_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+# 12. Reducing Tension Checklist----
+source("Reducing Tension Checklist_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    reducing_tension_checklist_clean,
+    file.path(
+        clean_dir,
+        paste0("Reducing_Tension_Checklist_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+# 13. Parental Stress Scale----
+source("Parental Stress Scale_Cleaning.R", local = .GlobalEnv)
+write_csv(
+    parental_stress_clean,
+    file.path(
+        clean_dir,
+        paste0("Parental Stress Scale_Data_", 
+               format(data_freeze, "%Y-%m-%d"), ".csv")
+    )
+)
+
+
+
