@@ -1026,7 +1026,15 @@ rtc <- ppw_rct_df %>%
             TRUE ~ NA_real_
         ),
         .names = "{.col}_number"
-    ))
+    )) %>% 
+    filter(
+        visit_type %in% c(
+            "Enrollment",
+            "6 Weeks",
+            "14 Weeks",
+            "6 Months"
+        ))
+
 rtc <- rtc %>%
     mutate(rtc_total = rowSums(select(., starts_with("rtc_") & ends_with("_number")))) 
 
@@ -1468,7 +1476,7 @@ suicidality <- ppw_rct_df %>%
     rename(PTID = clt_ptid,
            Facility = clt_study_site,
            `Narrative Description` = risk_thoughts)
-
+getwd()
 # Save to Excel in a different directory
 # write_xlsx(
 #     suicidality,
